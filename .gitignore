@@ -1,0 +1,7 @@
+/node_modules
+/dist
+/.vscode
+/.localstack
+/.serverless
+/.esbuild
+.env*
