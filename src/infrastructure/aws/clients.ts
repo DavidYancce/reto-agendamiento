@@ -12,5 +12,3 @@ export function getSNSClient(): SNSClient {
 	const region = process.env.REGION || 'us-east-1';
 	return new SNSClient({ region });
 }
-
-

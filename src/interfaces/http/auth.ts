@@ -35,5 +35,3 @@ export async function requireAuth(authorizationHeader?: string): Promise<AuthRes
 		return null;
 	}
 }
-
-

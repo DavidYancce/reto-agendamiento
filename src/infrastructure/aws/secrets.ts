@@ -11,6 +11,3 @@ export async function getJsonSecret<T = any>(secretName: string): Promise<T> {
 	cache.set(secretName, value);
 	return value as T;
 }
-
-
-

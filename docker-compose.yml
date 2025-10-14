@@ -1,46 +1,44 @@
 version: '3.9'
 services:
-  localstack:
-    image: localstack/localstack:latest
-    environment:
-      - SERVICES=cloudformation,ssm,iam,lambda,s3,logs,apigateway,apigatewayv2,sns,sqs,dynamodb,events,secretsmanager
-      - LAMBDA_DOCKER_NETWORK=reto-tecnico-v2_default
-      - DISABLE_CORS_CHECKS=1
-      - S3_IGNORE_BUCKET_NAME_VALIDATION=1
-      - S3_SKIP_SIGNATURE_VALIDATION=1
-      - START_WEB=0
-      - DEBUG=1
-      - AWS_DEFAULT_REGION=us-east-1
-      - DOCKER_HOST=unix:///var/run/docker.sock
-    ports:
-      - '4566:4566'
-      - '4510-4559:4510-4559'
-    volumes:
-      - './.localstack:/var/lib/localstack'
-      - '/var/run/docker.sock:/var/run/docker.sock'
+    localstack:
+        image: localstack/localstack:latest
+        environment:
+            - SERVICES=cloudformation,ssm,iam,lambda,s3,logs,apigateway,apigatewayv2,sns,sqs,dynamodb,events,secretsmanager
+            - LAMBDA_DOCKER_NETWORK=reto-tecnico-v2_default
+            - DISABLE_CORS_CHECKS=1
+            - S3_IGNORE_BUCKET_NAME_VALIDATION=1
+            - S3_SKIP_SIGNATURE_VALIDATION=1
+            - START_WEB=0
+            - DEBUG=1
+            - AWS_DEFAULT_REGION=us-east-1
+            - DOCKER_HOST=unix:///var/run/docker.sock
+        ports:
+            - '4566:4566'
+            - '4510-4559:4510-4559'
+        volumes:
+            - './.localstack:/var/lib/localstack'
+            - '/var/run/docker.sock:/var/run/docker.sock'
 
-  mysql_pe:
-    image: mysql:8.0
-    environment:
-      - MYSQL_ROOT_PASSWORD=example
-      - MYSQL_DATABASE=appointments
-    ports:
-      - '3307:3306'
-    volumes:
-      - mysql_pe_data:/var/lib/mysql
+    mysql_pe:
+        image: mysql:8.0
+        environment:
+            - MYSQL_ROOT_PASSWORD=example
+            - MYSQL_DATABASE=appointments
+        ports:
+            - '3307:3306'
+        volumes:
+            - mysql_pe_data:/var/lib/mysql
 
-  mysql_cl:
-    image: mysql:8.0
-    environment:
-      - MYSQL_ROOT_PASSWORD=example
-      - MYSQL_DATABASE=appointments
-    ports:
-      - '3308:3306'
-    volumes:
-      - mysql_cl_data:/var/lib/mysql
+    mysql_cl:
+        image: mysql:8.0
+        environment:
+            - MYSQL_ROOT_PASSWORD=example
+            - MYSQL_DATABASE=appointments
+        ports:
+            - '3308:3306'
+        volumes:
+            - mysql_cl_data:/var/lib/mysql
 
 volumes:
-  mysql_pe_data:
-  mysql_cl_data:
-
-
+    mysql_pe_data:
+    mysql_cl_data:

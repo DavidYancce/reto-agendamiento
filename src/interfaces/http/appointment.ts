@@ -1,5 +1,10 @@
 import { PublishCommand, SNSClient } from '@aws-sdk/client-sns';
-import { DynamoDBDocumentClient, PutCommand, QueryCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import {
+	DynamoDBDocumentClient,
+	PutCommand,
+	QueryCommand,
+	UpdateCommand,
+} from '@aws-sdk/lib-dynamodb';
 import { randomUUID } from 'crypto';
 import { appointmentCreateSchema } from '../../application/validation/appointmentSchema';
 import { getDynamoDocClient, getSNSClient } from '../../infrastructure/aws/clients';
@@ -39,8 +44,12 @@ export const handler = async (event: any) => {
 						Key: { insuredId, requestId },
 						UpdateExpression: 'SET #s = :completed, updatedAt = :now',
 						ExpressionAttributeNames: { '#s': 'status' },
-						ExpressionAttributeValues: { ':completed': 'completed', ':now': new Date().toISOString() },
-						ConditionExpression: 'attribute_exists(insuredId) AND attribute_exists(requestId)',
+						ExpressionAttributeValues: {
+							':completed': 'completed',
+							':now': new Date().toISOString(),
+						},
+						ConditionExpression:
+							'attribute_exists(insuredId) AND attribute_exists(requestId)',
 					}),
 				);
 			} catch (e) {
@@ -60,7 +69,11 @@ export const handler = async (event: any) => {
 			return json(400, { code: 'BAD_REQUEST', message: 'insuredId requerido' });
 		}
 		if (process.env.AUTH_MODE && process.env.AUTH_MODE !== 'none') {
-			if (auth.subject !== insuredId) return json(403, { code: 'FORBIDDEN', message: 'insuredId no coincide con el sujeto' });
+			if (auth.subject !== insuredId)
+				return json(403, {
+					code: 'FORBIDDEN',
+					message: 'insuredId no coincide con el sujeto',
+				});
 		}
 		const qp = event?.queryStringParameters || {};
 		const limit = Math.max(
@@ -70,7 +83,9 @@ export const handler = async (event: any) => {
 		let exclusiveStartKey: any | undefined = undefined;
 		if (qp.nextToken) {
 			try {
-				exclusiveStartKey = JSON.parse(Buffer.from(qp.nextToken, 'base64').toString('utf-8'));
+				exclusiveStartKey = JSON.parse(
+					Buffer.from(qp.nextToken, 'base64').toString('utf-8'),
+				);
 			} catch {}
 		}
 		try {
@@ -107,7 +122,11 @@ export const handler = async (event: any) => {
 		}
 		const parsed = appointmentCreateSchema.parse(parsedBody.data);
 		if (process.env.AUTH_MODE && process.env.AUTH_MODE !== 'none') {
-			if (auth.subject !== parsed.insuredId) return json(403, { code: 'FORBIDDEN', message: 'insuredId no coincide con el sujeto' });
+			if (auth.subject !== parsed.insuredId)
+				return json(403, {
+					code: 'FORBIDDEN',
+					message: 'insuredId no coincide con el sujeto',
+				});
 		}
 
 		const requestId = randomUUID();
@@ -128,11 +147,16 @@ export const handler = async (event: any) => {
 			new PutCommand({
 				TableName: process.env.TABLE_NAME,
 				Item: item,
-				ConditionExpression: 'attribute_not_exists(insuredId) AND attribute_not_exists(requestId)',
+				ConditionExpression:
+					'attribute_not_exists(insuredId) AND attribute_not_exists(requestId)',
 			}),
 		);
 
-		console.log('DDB put ok', { table: process.env.TABLE_NAME, insuredId: parsed.insuredId, requestId });
+		console.log('DDB put ok', {
+			table: process.env.TABLE_NAME,
+			insuredId: parsed.insuredId,
+			requestId,
+		});
 
 		const topicArn = process.env.TOPIC_ARN;
 		if (!topicArn) {
@@ -161,8 +185,16 @@ export const handler = async (event: any) => {
 	} catch (err: any) {
 		console.error('POST failed', { error: String(err), stack: err?.stack, event });
 		if (err?.name === 'ZodError') {
-			return json(422, { code: 'VALIDATION_ERROR', message: 'Payload inválido', correlationId });
+			return json(422, {
+				code: 'VALIDATION_ERROR',
+				message: 'Payload inválido',
+				correlationId,
+			});
 		}
-		return json(500, { code: 'UNEXPECTED_ERROR', message: 'Error no controlado', correlationId });
+		return json(500, {
+			code: 'UNEXPECTED_ERROR',
+			message: 'Error no controlado',
+			correlationId,
+		});
 	}
 };

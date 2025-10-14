@@ -16,12 +16,12 @@ export const handler = async (event: SQSEvent) => {
 				Key: { insuredId, requestId },
 				UpdateExpression: 'SET #s = :completed, updatedAt = :now',
 				ExpressionAttributeNames: { '#s': 'status' },
-				ExpressionAttributeValues: { ':completed': 'completed', ':now': new Date().toISOString() },
+				ExpressionAttributeValues: {
+					':completed': 'completed',
+					':now': new Date().toISOString(),
+				},
 				ConditionExpression: 'attribute_exists(insuredId) AND attribute_exists(requestId)',
 			}),
 		);
 	}
 };
-
-
-

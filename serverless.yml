@@ -3,237 +3,235 @@ service: reto-agendamiento
 frameworkVersion: '4'
 
 plugins:
-  - serverless-offline
+    - serverless-offline
 
 build:
-  esbuild: true
+    esbuild: true
 
 provider:
-  name: aws
-  runtime: nodejs18.x
-  region: us-east-1
-  stage: ${opt:stage, 'dev'}
-  logRetentionInDays: 14
-  httpApi:
-    cors:
-      allowedOrigins:
-        - '*'
-      allowedHeaders:
-        - Content-Type
-        - Authorization
-        - X-Requested-With
-      allowedMethods:
-        - GET
-        - POST
-        - OPTIONS
-  iam:
-    role:
-      statements:
-        # appointment lambda perms
-        - Effect: Allow
-          Action:
-            - dynamodb:PutItem
-            - dynamodb:Query
-            - dynamodb:UpdateItem
-          Resource:
-            - !GetAtt AppointmentsTable.Arn
-        - Effect: Allow
-          Action: sns:Publish
-          Resource:
-            - !Ref AppointmentsTopic
-        - Effect: Allow
-          Action:
-            - sqs:ReceiveMessage
-            - sqs:DeleteMessage
-            - sqs:GetQueueAttributes
-          Resource:
-            - !GetAtt ResultsQueue.Arn
-        # country lambdas perms
-        - Effect: Allow
-          Action:
-            - sqs:ReceiveMessage
-            - sqs:DeleteMessage
-            - sqs:GetQueueAttributes
-          Resource:
-            - !GetAtt QueuePE.Arn
-            - !GetAtt QueueCL.Arn
-        - Effect: Allow
-          Action: secretsmanager:GetSecretValue
-          Resource: '*'
-        - Effect: Allow
-          Action: events:PutEvents
-          Resource: '*'
-  environment:
-    PROJECT_NAME: reto-agendamiento
-    REGION: ${self:provider.region}
-    TABLE_NAME: ${sls:stage}-reto-agendamiento-appointments
-    TOPIC_NAME: ${sls:stage}-reto-agendamiento-appointments-topic
-    TOPIC_ARN: !Ref AppointmentsTopic
-    SQS_PE_NAME: ${sls:stage}-reto-agendamiento-sqs-pe
-    SQS_CL_NAME: ${sls:stage}-reto-agendamiento-sqs-cl
-    SQS_ERRORS_NAME: ${sls:stage}-reto-agendamiento-sqs-errors
-    EVENTS_BUS_NAME: ${sls:stage}-reto-agendamiento-events
-    MYSQL_PE_SECRET_NAME: ${sls:stage}-reto-agendamiento-mysql-pe
-    MYSQL_CL_SECRET_NAME: ${sls:stage}-reto-agendamiento-mysql-cl
-    AUTH_MODE: ${opt:authMode, 'none'}
-    MOCK_JWT_SECRET: ${opt:mockJwtSecret, ''}
+    name: aws
+    runtime: nodejs18.x
+    region: us-east-1
+    stage: ${opt:stage, 'dev'}
+    logRetentionInDays: 14
+    httpApi:
+        cors:
+            allowedOrigins:
+                - '*'
+            allowedHeaders:
+                - Content-Type
+                - Authorization
+                - X-Requested-With
+            allowedMethods:
+                - GET
+                - POST
+                - OPTIONS
+    iam:
+        role:
+            statements:
+                # appointment lambda perms
+                - Effect: Allow
+                  Action:
+                      - dynamodb:PutItem
+                      - dynamodb:Query
+                      - dynamodb:UpdateItem
+                  Resource:
+                      - !GetAtt AppointmentsTable.Arn
+                - Effect: Allow
+                  Action: sns:Publish
+                  Resource:
+                      - !Ref AppointmentsTopic
+                - Effect: Allow
+                  Action:
+                      - sqs:ReceiveMessage
+                      - sqs:DeleteMessage
+                      - sqs:GetQueueAttributes
+                  Resource:
+                      - !GetAtt ResultsQueue.Arn
+                # country lambdas perms
+                - Effect: Allow
+                  Action:
+                      - sqs:ReceiveMessage
+                      - sqs:DeleteMessage
+                      - sqs:GetQueueAttributes
+                  Resource:
+                      - !GetAtt QueuePE.Arn
+                      - !GetAtt QueueCL.Arn
+                - Effect: Allow
+                  Action: secretsmanager:GetSecretValue
+                  Resource: '*'
+                - Effect: Allow
+                  Action: events:PutEvents
+                  Resource: '*'
+    environment:
+        PROJECT_NAME: reto-agendamiento
+        REGION: ${self:provider.region}
+        TABLE_NAME: ${sls:stage}-reto-agendamiento-appointments
+        TOPIC_NAME: ${sls:stage}-reto-agendamiento-appointments-topic
+        TOPIC_ARN: !Ref AppointmentsTopic
+        SQS_PE_NAME: ${sls:stage}-reto-agendamiento-sqs-pe
+        SQS_CL_NAME: ${sls:stage}-reto-agendamiento-sqs-cl
+        SQS_ERRORS_NAME: ${sls:stage}-reto-agendamiento-sqs-errors
+        EVENTS_BUS_NAME: ${sls:stage}-reto-agendamiento-events
+        MYSQL_PE_SECRET_NAME: ${sls:stage}-reto-agendamiento-mysql-pe
+        MYSQL_CL_SECRET_NAME: ${sls:stage}-reto-agendamiento-mysql-cl
+        AUTH_MODE: ${opt:authMode, 'none'}
+        MOCK_JWT_SECRET: ${opt:mockJwtSecret, ''}
 
 package:
-  individually: true
+    individually: true
 
 custom:
-  serverless-offline:
-    useChildProcesses: true
-    httpPort: 3000
+    serverless-offline:
+        useChildProcesses: true
+        httpPort: 3000
 
 functions:
-  appointment:
-    handler: src/interfaces/http/appointment.handler
-    events:
-      - httpApi:
-          path: /appointments
-          method: post
-      - httpApi:
-          path: /appointments/{insuredId}
-          method: get
-      - sqs:
-          arn: !GetAtt ResultsQueue.Arn
-  appointment_pe:
-    handler: src/interfaces/sqs/appointment_pe.handler
-    events:
-      - sqs:
-          arn: !GetAtt QueuePE.Arn
-  appointment_cl:
-    handler: src/interfaces/sqs/appointment_cl.handler
-    events:
-      - sqs:
-          arn: !GetAtt QueueCL.Arn
+    appointment:
+        handler: src/interfaces/http/appointment.handler
+        events:
+            - httpApi:
+                  path: /appointments
+                  method: post
+            - httpApi:
+                  path: /appointments/{insuredId}
+                  method: get
+            - sqs:
+                  arn: !GetAtt ResultsQueue.Arn
+    appointment_pe:
+        handler: src/interfaces/sqs/appointment_pe.handler
+        events:
+            - sqs:
+                  arn: !GetAtt QueuePE.Arn
+    appointment_cl:
+        handler: src/interfaces/sqs/appointment_cl.handler
+        events:
+            - sqs:
+                  arn: !GetAtt QueueCL.Arn
 
 resources:
-  Resources:
-    AppointmentsTable:
-      Type: AWS::DynamoDB::Table
-      Properties:
-        TableName: ${self:provider.environment.TABLE_NAME}
-        BillingMode: PAY_PER_REQUEST
-        AttributeDefinitions:
-          - AttributeName: insuredId
-            AttributeType: S
-          - AttributeName: requestId
-            AttributeType: S
-        KeySchema:
-          - AttributeName: insuredId
-            KeyType: HASH
-          - AttributeName: requestId
-            KeyType: RANGE
-    AppointmentsTopic:
-      Type: AWS::SNS::Topic
-      Properties:
-        TopicName: ${self:provider.environment.TOPIC_NAME}
-    SubscriptionPE:
-      Type: AWS::SNS::Subscription
-      Properties:
-        TopicArn: !Ref AppointmentsTopic
-        Protocol: sqs
-        Endpoint: !GetAtt QueuePE.Arn
-        FilterPolicy:
-          countryISO:
-            - PE
-    SubscriptionCL:
-      Type: AWS::SNS::Subscription
-      Properties:
-        TopicArn: !Ref AppointmentsTopic
-        Protocol: sqs
-        Endpoint: !GetAtt QueueCL.Arn
-        FilterPolicy:
-          countryISO:
-            - CL
-    QueuePolicyPE:
-      Type: AWS::SQS::QueuePolicy
-      Properties:
-        Queues:
-          - !Ref QueuePE
-        PolicyDocument:
-          Version: '2012-10-17'
-          Statement:
-            - Effect: Allow
-              Principal: '*'
-              Action: 'sqs:SendMessage'
-              Resource: !GetAtt QueuePE.Arn
-              Condition:
-                ArnEquals:
-                  aws:SourceArn: !Ref AppointmentsTopic
-    QueuePolicyCL:
-      Type: AWS::SQS::QueuePolicy
-      Properties:
-        Queues:
-          - !Ref QueueCL
-        PolicyDocument:
-          Version: '2012-10-17'
-          Statement:
-            - Effect: Allow
-              Principal: '*'
-              Action: 'sqs:SendMessage'
-              Resource: !GetAtt QueueCL.Arn
-              Condition:
-                ArnEquals:
-                  aws:SourceArn: !Ref AppointmentsTopic
-    QueuePE:
-      Type: AWS::SQS::Queue
-      Properties:
-        QueueName: ${self:provider.environment.SQS_PE_NAME}
-        RedrivePolicy:
-          deadLetterTargetArn: !GetAtt QueueErrors.Arn
-          maxReceiveCount: 5
-    QueueCL:
-      Type: AWS::SQS::Queue
-      Properties:
-        QueueName: ${self:provider.environment.SQS_CL_NAME}
-        RedrivePolicy:
-          deadLetterTargetArn: !GetAtt QueueErrors.Arn
-          maxReceiveCount: 5
-    QueueErrors:
-      Type: AWS::SQS::Queue
-      Properties:
-        QueueName: ${self:provider.environment.SQS_ERRORS_NAME}
-        MessageRetentionPeriod: 1209600 # 14 días
-    EventsBus:
-      Type: AWS::Events::EventBus
-      Properties:
-        Name: ${self:provider.environment.EVENTS_BUS_NAME}
-    ResultsQueue:
-      Type: AWS::SQS::Queue
-      Properties:
-        QueueName: ${self:provider.environment.PROJECT_NAME}-${sls:stage}-results
-        RedrivePolicy:
-          deadLetterTargetArn: !GetAtt QueueErrors.Arn
-          maxReceiveCount: 5
-    EventRuleToResults:
-      Type: AWS::Events::Rule
-      Properties:
-        EventBusName: !Ref EventsBus
-        EventPattern:
-          source:
-            - app.appointments
-          detail-type:
-            - AppointmentProjected
-        Targets:
-          - Arn: !GetAtt ResultsQueue.Arn
-            Id: TargetToResultsQueue
-    ResultsQueuePolicy:
-      Type: AWS::SQS::QueuePolicy
-      Properties:
-        Queues:
-          - !Ref ResultsQueue
-        PolicyDocument:
-          Version: '2012-10-17'
-          Statement:
-            - Effect: Allow
-              Principal: '*'
-              Action: 'sqs:SendMessage'
-              Resource: !GetAtt ResultsQueue.Arn
-              Condition:
-                ArnEquals:
-                  aws:SourceArn: !GetAtt EventRuleToResults.Arn
-
-
+    Resources:
+        AppointmentsTable:
+            Type: AWS::DynamoDB::Table
+            Properties:
+                TableName: ${self:provider.environment.TABLE_NAME}
+                BillingMode: PAY_PER_REQUEST
+                AttributeDefinitions:
+                    - AttributeName: insuredId
+                      AttributeType: S
+                    - AttributeName: requestId
+                      AttributeType: S
+                KeySchema:
+                    - AttributeName: insuredId
+                      KeyType: HASH
+                    - AttributeName: requestId
+                      KeyType: RANGE
+        AppointmentsTopic:
+            Type: AWS::SNS::Topic
+            Properties:
+                TopicName: ${self:provider.environment.TOPIC_NAME}
+        SubscriptionPE:
+            Type: AWS::SNS::Subscription
+            Properties:
+                TopicArn: !Ref AppointmentsTopic
+                Protocol: sqs
+                Endpoint: !GetAtt QueuePE.Arn
+                FilterPolicy:
+                    countryISO:
+                        - PE
+        SubscriptionCL:
+            Type: AWS::SNS::Subscription
+            Properties:
+                TopicArn: !Ref AppointmentsTopic
+                Protocol: sqs
+                Endpoint: !GetAtt QueueCL.Arn
+                FilterPolicy:
+                    countryISO:
+                        - CL
+        QueuePolicyPE:
+            Type: AWS::SQS::QueuePolicy
+            Properties:
+                Queues:
+                    - !Ref QueuePE
+                PolicyDocument:
+                    Version: '2012-10-17'
+                    Statement:
+                        - Effect: Allow
+                          Principal: '*'
+                          Action: 'sqs:SendMessage'
+                          Resource: !GetAtt QueuePE.Arn
+                          Condition:
+                              ArnEquals:
+                                  aws:SourceArn: !Ref AppointmentsTopic
+        QueuePolicyCL:
+            Type: AWS::SQS::QueuePolicy
+            Properties:
+                Queues:
+                    - !Ref QueueCL
+                PolicyDocument:
+                    Version: '2012-10-17'
+                    Statement:
+                        - Effect: Allow
+                          Principal: '*'
+                          Action: 'sqs:SendMessage'
+                          Resource: !GetAtt QueueCL.Arn
+                          Condition:
+                              ArnEquals:
+                                  aws:SourceArn: !Ref AppointmentsTopic
+        QueuePE:
+            Type: AWS::SQS::Queue
+            Properties:
+                QueueName: ${self:provider.environment.SQS_PE_NAME}
+                RedrivePolicy:
+                    deadLetterTargetArn: !GetAtt QueueErrors.Arn
+                    maxReceiveCount: 5
+        QueueCL:
+            Type: AWS::SQS::Queue
+            Properties:
+                QueueName: ${self:provider.environment.SQS_CL_NAME}
+                RedrivePolicy:
+                    deadLetterTargetArn: !GetAtt QueueErrors.Arn
+                    maxReceiveCount: 5
+        QueueErrors:
+            Type: AWS::SQS::Queue
+            Properties:
+                QueueName: ${self:provider.environment.SQS_ERRORS_NAME}
+                MessageRetentionPeriod: 1209600 # 14 días
+        EventsBus:
+            Type: AWS::Events::EventBus
+            Properties:
+                Name: ${self:provider.environment.EVENTS_BUS_NAME}
+        ResultsQueue:
+            Type: AWS::SQS::Queue
+            Properties:
+                QueueName: ${self:provider.environment.PROJECT_NAME}-${sls:stage}-results
+                RedrivePolicy:
+                    deadLetterTargetArn: !GetAtt QueueErrors.Arn
+                    maxReceiveCount: 5
+        EventRuleToResults:
+            Type: AWS::Events::Rule
+            Properties:
+                EventBusName: !Ref EventsBus
+                EventPattern:
+                    source:
+                        - app.appointments
+                    detail-type:
+                        - AppointmentProjected
+                Targets:
+                    - Arn: !GetAtt ResultsQueue.Arn
+                      Id: TargetToResultsQueue
+        ResultsQueuePolicy:
+            Type: AWS::SQS::QueuePolicy
+            Properties:
+                Queues:
+                    - !Ref ResultsQueue
+                PolicyDocument:
+                    Version: '2012-10-17'
+                    Statement:
+                        - Effect: Allow
+                          Principal: '*'
+                          Action: 'sqs:SendMessage'
+                          Resource: !GetAtt ResultsQueue.Arn
+                          Condition:
+                              ArnEquals:
+                                  aws:SourceArn: !GetAtt EventRuleToResults.Arn
