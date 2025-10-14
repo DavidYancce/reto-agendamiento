@@ -2,6 +2,13 @@ openapi: 3.0.3
 info:
     title: Reto Agendamiento API (MVP)
     version: 0.1.0
+servers:
+    - url: https://{host}
+      description: URL base configurable
+      variables:
+          host:
+              default: dxapsnnxnk.execute-api.us-east-1.amazonaws.com/appointments
+              description: Dominio o endpoint del API Gateway
 paths:
     /appointments:
         post:
